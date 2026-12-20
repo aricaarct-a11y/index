@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Date My Dad Quiz</title>
+<meta name="claude:search" content="An English test app with 60 questions based on the text 'Please, date my dad!': 50 multiple-choice questions and 10 written questions where you type a full answer and compare it with a model answer. You choose a quick test of 30 or the full 60; questions and options appear in random order. Covers reading, vocabulary and tenses; looks like a simple quiz app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Date My Dad">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--bg:#faf9f5;--fg:#1f1e1d;--mut:#6b6a65;--bd:#d9d6cc;--card:#fff;--acc:#2f6fd6;--okb:#e3f3e1;--okf:#1f5a1b;--okd:#8fcf8a;--nob:#fbe4e2;--nof:#8a1f19;--nod:#e8a29d}
+@media(prefers-color-scheme:dark){:root{--bg:#1f1e1d;--fg:#f0eee6;--mut:#a3a199;--bd:#3d3b37;--card:#2a2926;--acc:#6ea0f0;--okb:#1f3a1d;--okf:#b9e8b4;--okd:#3f7a3a;--nob:#431d1b;--nof:#f3b8b3;--nod:#8a3a35}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}
+</style>
+</head>
+<body>
+<main>
+<h1 style="font-size:20px;font-weight:500;margin:0 0 4px">Please, date my dad!</h1>
+<p style="font-size:14px;color:var(--mut);margin:0 0 16px">Progress test quiz: 60 questions, random order</p>
+<style>
+.top{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:8px}
+.track{height:4px;background:var(--bd);border-radius:2px;margin-bottom:16px}
+#bar{height:4px;width:0;background:var(--acc);border-radius:2px;transition:width .2s}
+.q{font-size:18px;font-weight:500;margin:0 0 14px;line-height:1.45}
+.opt{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px;min-height:48px;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:10px;cursor:pointer}
+.opt.ok{background:var(--okb);border-color:var(--okd);color:var(--okf)}
+.opt.no{background:var(--nob);border-color:var(--nod);color:var(--nof)}
+.btn{font:inherit;padding:12px 20px;min-height:48px;border-radius:10px;border:1px solid var(--bd);background:var(--fg);color:var(--bg);cursor:pointer;margin:0 8px 8px 0}
+.btn.sec{background:var(--card);color:var(--fg)}
+#fb{font-size:14px;color:var(--mut);margin:4px 0 12px;min-height:22px}
+#fb.err{color:var(--nof)}
+.score{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+textarea{display:block;width:100%;min-height:96px;font:inherit;font-size:16px;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:0 0 8px;resize:vertical}
+.model{background:var(--okb);color:var(--okf);border:1px solid var(--okd);border-radius:10px;padding:12px;margin:8px 0 12px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;background:var(--card);border:1px solid var(--bd);color:var(--mut);margin-left:6px}
+</style>
+<div class="top"><span id="cat"></span><span id="cnt"></span></div>
+<div class="track"><div id="bar"></div></div>
+<div id="body"></div>
+</main>
+<script>
+var MC=[
+["Reading","How old is Clint Bouchez?",["26","50","52","62"],2,"Clint is 52. His daughter Charlotte is 26."],
+["Reading","What is Clint's job?",["Teacher","Businessman","Doctor","Engineer"],1,"He is a 52-year-old businessman from Surrey."],
+["Reading","What is Clint's marital status?",["Never married","Widower","Remarried","Divorced"],3,"He got divorced ten years ago."],
+["Reading","Why does Charlotte want to find him a partner?",["She wants to move out","She doesn't want him to end up alone","She needs money","Her boyfriend asked her"],1,"Her mum remarried and she has a boyfriend, so she thinks Clint needs a new partner."],
+["Reading","How do we know Charlotte and Clint are close?",["They work together","They live together","They often go out and plan a trip to India","They phone every day"],2,"They go out together in the evening, plan a trip to India and both love Marvel films."],
+["Reading","Who wrote Clint's online dating profile?",["Clint","His ex-wife","A dating agency","Charlotte"],3,"Charlotte wrote the profile for an online dating website."],
+["Reading","Where is Clint from?",["London","Brighton","Manchester","Surrey"],3,"Clint is a businessman from Surrey."],
+["Reading","How long ago did Clint get divorced?",["Five years ago","Ten years ago","Two years ago","Twenty years ago"],1,"He got divorced ten years ago. Charlotte's mum remarried five years ago."],
+["Reading","Where are Charlotte and Clint going to make a trip later in the year?",["India","Spain","Brighton","America"],0,"They are going to make a trip to India."],
+["Reading","What do Charlotte and Clint both enjoy?",["Football","Marvel films","Cooking shows","Opera"],1,"They are both Marvel films fans."],
+["Reading","What kind of woman would Clint like to meet?",["A young student","A woman who works, preferably a businesswoman","A famous actress","A woman who stays at home"],1,"He wants someone independent, funny and clever, preferably a businesswoman."],
+["Reading","How old is Charlotte?",["16","19","26","32"],2,"Charlotte is 26."],
+["Reading","What does Charlotte have?",["A husband","A boyfriend","A dog","Her own company"],1,"Charlotte has a boyfriend."],
+["Reading","When did Charlotte's mum remarry?",["Ten years ago","Five years ago","Last year","Twenty years ago"],1,"Her mum remarried five years ago."],
+["Reading","What does Clint say at the end? \"I really believe that sooner or later I will find ___.\"",["a house in India","a new job","the one","a perfect gift"],2,"He believes he will find 'the one'."],
+["Reading","According to Clint, what has changed everything in dating?",["Marvel films","Internet dating","Business trips","Travelling to India"],1,"Internet dating has changed everything."],
+["Reading","Which nights does Charlotte not mind spending with her dad?",["Monday and Tuesday","Wednesday and Thursday","Friday and Saturday","Sunday only"],2,"She doesn't mind spending Friday and Saturday nights with her dad."],
+["Vocabulary","Single parents =",["Родители-одиночки","Одинокие дети","Разведённые друзья","Молодые родители"],0,"Single parents are raising children alone."],
+["Vocabulary","To end up alone =",["Жить одному с детства","Остаться в одиночестве","Закончить работу","Пойти одному"],1,"To end up = оказаться в итоге."],
+["Vocabulary","I don't mind =",["Я не помню","Я не знаю","Я не против","Я не думаю"],2,"Charlotte says she doesn't mind spending Friday nights with her dad."],
+["Vocabulary","To buy somebody a drink =",["Угостить кого-то напитком","Купить магазин","Заказать такси","Оплатить счёт за всех"],0,"Clint: 'Can I buy you a drink?'"],
+["Vocabulary","To be divorced =",["Быть влюблённым","Быть женатым","Быть разведённым","Быть одиноким"],2,"Clint got divorced ten years ago."],
+["Vocabulary","To go on dates =",["Ходить на свидания","Ходить на работу","Ходить в гости к родителям","Ходить по магазинам"],0,"Clint has had several dates, but none of the women were right for him."],
+["Vocabulary","To look after a woman =",["Смотреть на женщину","Заботиться о женщине","Ждать женщину","Искать женщину"],1,"Charlotte says her dad knows how to look after a woman."],
+["Vocabulary","A perfect man =",["Обычный мужчина","Бизнесмен","Идеальный мужчина","Молодой мужчина"],2,"Charlotte says: 'My dad is a perfect man.'"],
+["Vocabulary","To be hopeful =",["Быть уставшим","Надеяться, быть полным надежд","Быть сердитым","Быть богатым"],1,"Clint says: 'I'm always hopeful.'"],
+["Vocabulary","To be close =",["Жить рядом","Быть в близких отношениях","Закрывать дверь","Быть близорукими"],1,"Charlotte and Clint are very close: they spend a lot of time together."],
+["Vocabulary","Generous =",["Щедрый","Строгий","Ленивый","Стеснительный"],0,"Charlotte says her dad is warm and generous."],
+["Vocabulary","Which word is closest in meaning to \"clever\"?",["Smart","Poor","Shy","Tired"],0,"Clever and smart both mean intelligent."],
+["Grammar","We can go out now. It ___ any more.",["doesn't rain","isn't raining","didn't rain","wasn't raining"],1,"Present Continuous: happening right now."],
+["Grammar","...though it often ___ in this region in spring.",["rains","is raining","rained","was raining"],0,"Present Simple: a repeated general fact (often)."],
+["Grammar","Jill usually ___ me on Fridays.",["phoned","is phoning","phones","was phoning"],2,"Present Simple: habit (usually)."],
+["Grammar","...but she ___ me last Friday.",["doesn't phone","didn't phone","isn't phoning","won't phone"],1,"Past Simple: finished action, last Friday."],
+["Grammar","We ___ a party next Saturday. We've already bought drinks.",["have","had","are having","were having"],2,"Present Continuous for a fixed arrangement in the future."],
+["Grammar","Years ago he ___ very poor.",["is","was","has been","is being"],1,"Past Simple: a state in the past, years ago."],
+["Grammar","Something is buzzing. Now I ___ it distinctly.",["am hearing","heard","was hearing","hear"],3,"'Hear' is a stative verb: Present Simple, even with now."],
+["Grammar","John works Mon-Fri, but this month he ___ on Saturdays too.",["works","is working","worked","was working"],1,"Present Continuous: a temporary situation (this month)."],
+["Grammar","The train to Brighton ___ from Platform 3 every morning.",["leaves","is leaving","left","was leaving"],0,"Present Simple: regular timetable (every morning)."],
+["Grammar","They came back, drank hot tea and ___ to bed.",["go","are going","went","were going"],2,"Past Simple: a sequence of finished actions."],
+["Grammar","What ___ in your free time? Have you got any hobbies?",["are you doing","did you do","have you done","do you do"],3,"Present Simple: a question about habits and regular activities."],
+["Grammar","What ___ at? - I see a very unusual butterfly on the flower.",["do you look","are you looking","did you look","have you looked"],1,"Present Continuous: an action happening at the moment of speaking."],
+["Grammar","I remember it well: my sister and I ___ to Brighton this Friday.",["leave always","left","are leaving","were leaving"],2,"Present Continuous for a definite plan in the near future (this Friday)."],
+["Grammar","Tom ___ today. He is on holiday.",["doesn't work","isn't working","didn't work","wasn't working"],1,"Present Continuous: a temporary situation or action around now."],
+["Grammar","She ___ the piano every Sunday.",["plays","is playing","played","was playing"],0,"Present Simple: a regular habit (every Sunday)."],
+["Grammar","When I called, they ___ dinner.",["have","had","are having","were having"],3,"Past Continuous: an action in progress at a moment in the past."],
+["Grammar","I ___ TV when the phone rang.",["watched","am watching","was watching","watch"],2,"Past Continuous: a longer action interrupted by a shorter one (rang)."],
+["Grammar","Yesterday we ___ to the cinema.",["go","went","are going","were going"],1,"Past Simple: a finished action, yesterday."],
+["Grammar","Look! It ___ snowing.",["is","was","does","did"],0,"Present Continuous: 'Look!' shows the action is happening now."],
+["Grammar","He ___ a shower when the lights went out.",["takes","took","was taking","is taking"],2,"Past Continuous: an action in progress when something else happened."],
+["Grammar","Water ___ at 100 degrees Celsius.",["boils","is boiling","boiled","was boiling"],0,"Present Simple: a general fact."]
+];
+var WR=[
+["Reading","What is Clint's age? (full answer)","Clint is 52 years old."],
+["Reading","What is his marital status? (full answer)","He is divorced. He got divorced ten years ago and hasn't married again."],
+["Reading","Why does Charlotte want to find him a partner? (full answer)","Charlotte doesn't want her dad to end up alone. Her mum remarried five years ago and Charlotte has a boyfriend, so she thinks Clint needs a new partner."],
+["Reading","What kind of woman would Clint like to meet? (full answer)","He would like to meet a woman who works, preferably a businesswoman. She should be independent, funny and clever."],
+["Reading","What's Clint's job? (full answer)","Clint is a businessman. He comes from Surrey."],
+["Reading","What is he like? (full answer)","He is warm, generous, romantic and fun. He is a gentleman: he always pays on dates and knows how to treat a woman."],
+["Reading","How do we know that Charlotte and Clint are close? (full answer)","They often go out together in the evening, they are going to make a trip to India later in the year and they are both Marvel films fans. Charlotte doesn't mind spending Friday and Saturday nights with her dad."],
+["Reading","How does Clint find dates now, and how has Charlotte helped him? (full answer)","Clint uses internet dating, because it is difficult now to walk over to a woman and ask to buy her a drink. Charlotte helped him by writing his dating profile for an online dating website."],
+["Opinion","Do you think Charlotte is the best person to help find her dad a date? Why? (full answer)","Sample answer: Yes, I think she is. Charlotte and Clint are very close, so she knows her father's character and tastes very well. She also understands modern online dating, because she wrote his profile herself."],
+["Grammar","Write the full sentence with the correct tenses: Jill usually ___ (phone) me on Fridays but she ___ (not/phone) me last Friday. Explain the tenses.","Jill usually phones me on Fridays but she didn't phone me last Friday. 'Phones' is Present Simple (a habit, usually). 'Didn't phone' is Past Simple (a finished action at a definite time in the past, last Friday)."]
+];
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var ALL=MC.map(function(q){return{w:false,cat:q[0],text:q[1],opts:q[2],ans:q[3],why:q[4]}}).concat(WR.map(function(q){return{w:true,cat:q[0],text:q[1],model:q[2]}}));
+var deck,i,score,done;
+var body=document.getElementById('body');
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function menu(){
+  document.getElementById('cat').textContent='';document.getElementById('cnt').textContent='';
+  document.getElementById('bar').style.width='0';
+  body.innerHTML='';
+  var c=el('div','score');
+  c.appendChild(el('p','q','Choose a test'));
+  c.appendChild(el('p',null,'60 questions in the pool: 50 multiple-choice and 10 written ones where you type a full answer. The order is random every time.'));
+  body.appendChild(c);
+  var a=el('button','btn','Quick test: 30 questions');a.onclick=function(){begin(30)};
+  var b=el('button','btn sec','Full test: all 60');b.onclick=function(){begin(60)};
+  body.appendChild(a);body.appendChild(b);
+}
+function begin(n){
+  deck=shuffle(ALL).slice(0,n).map(function(q){
+    if(q.w)return q;
+    var idx=shuffle([0,1,2,3]);
+    return{w:false,cat:q.cat,text:q.text,opts:idx.map(function(k){return q.opts[k]}),ans:idx.indexOf(q.ans),why:q.why};
+  });
+  i=0;score=0;show();
+}
+function head(q){
+  document.getElementById('cat').textContent=q.cat+(q.w?' (written)':'');
+  document.getElementById('cnt').textContent=(i+1)+' / '+deck.length;
+  document.getElementById('bar').style.width=(i/deck.length*100)+'%';
+  body.innerHTML='';
+  body.appendChild(el('p','q',q.text));
+}
+function show(){
+  if(i>=deck.length){return fin();}
+  var q=deck[i];done=false;head(q);
+  if(q.w){showWritten(q);return;}
+  q.opts.forEach(function(t,k){var b=el('button','opt',t);b.onclick=function(){pick(k)};body.appendChild(b);});
+  var fb=el('p');fb.id='fb';fb.setAttribute('aria-live','polite');fb.setAttribute('aria-atomic','true');body.appendChild(fb);
+  var nx=el('button','btn',i==deck.length-1?'Finish':'Next');nx.onclick=next;body.appendChild(nx);
+}
+function pick(k){
+  if(done)return;done=true;
+  var q=deck[i];
+  body.querySelectorAll('.opt').forEach(function(b,j){if(j==q.ans)b.classList.add('ok');else if(j==k)b.classList.add('no');});
+  var good=k==q.ans;if(good)score++;
+  var fb=document.getElementById('fb');fb.className='';fb.textContent=(good?'Correct. ':'Not quite. ')+q.why;
+}
+function next(){
+  if(!done){var fb=document.getElementById('fb');fb.className='err';fb.textContent='Choose an answer first.';return;}
+  i++;show();
+}
+function showWritten(q){
+  var ta=el('textarea');ta.id='ta';ta.setAttribute('aria-label','Your answer');ta.placeholder='Type your full answer here';body.appendChild(ta);
+  var fb=el('p');fb.id='fb';fb.setAttribute('aria-live','polite');fb.setAttribute('aria-atomic','true');body.appendChild(fb);
+  var ck=el('button','btn','Check');
+  ck.onclick=function(){
+    if(!ta.value.trim()){fb.className='err';fb.textContent='Write your answer first.';return;}
+    ta.readOnly=true;ck.remove();fb.className='';fb.textContent='';
+    var m=el('div','model');m.appendChild(el('p',null,'Model answer:'));m.lastChild.style.cssText='margin:0 0 4px;font-size:13px';
+    m.appendChild(el('p',null,q.model));m.lastChild.style.margin='0';body.appendChild(m);
+    body.appendChild(el('p',null,'How was your answer?'));body.lastChild.style.cssText='font-size:14px;color:var(--mut);margin:0 0 8px';
+    var y=el('button','btn','Correct');y.onclick=function(){score++;i++;show()};
+    var n=el('button','btn sec','Not quite');n.onclick=function(){i++;show()};
+    body.appendChild(y);body.appendChild(n);
+  };
+  ta.addEventListener('input',function(){fb.className='';fb.textContent=''});
+  body.appendChild(ck);
+}
+function fin(){
+  document.getElementById('bar').style.width='100%';
+  document.getElementById('cat').textContent='Result';
+  var pc=Math.round(score/deck.length*100);
+  var msg=pc>=90?'Excellent work.':pc>=70?'Good result.':pc>=50?'Not bad, review the tenses.':'Worth another try.';
+  body.innerHTML='';
+  var s=el('div','score');
+  var a=el('p',null,'Your score');a.style.cssText='font-size:13px;color:var(--mut);margin:0';
+  var b=el('p',null,score+' / '+deck.length+' ('+pc+'%)');b.style.cssText='font-size:26px;font-weight:500;margin:0';
+  var c=el('p',null,msg);c.style.cssText='margin:4px 0 0;font-size:15px';
+  s.appendChild(a);s.appendChild(b);s.appendChild(c);body.appendChild(s);
+  var r=el('button','btn','Try again');r.onclick=menu;body.appendChild(r);
+}
+menu();
+</script>
+</body>
+</html>
